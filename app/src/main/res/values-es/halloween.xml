@@ -1,0 +1,15 @@
+<resources>
+    <string name="halloween_case">Caja de Halloween</string>
+    <string name="halloween_case_description">Disponible hasta el 31 de octubre de 2026 inclusive (hora local del dispositivo). Cada caja contiene uno de dos drones exclusivos de Halloween. Permanecen en tu flota después del evento.</string>
+    <string name="halloween_case_guarantee" formatted="false">Espectro Calabaza o Murciélago Fantasma · 100 % exclusivo</string>
+    <string name="halloween_drone">Espectro Calabaza</string>
+    <string name="halloween_drone_bat">Murciélago Fantasma</string>
+    <string name="halloween_event_banner">Evento de Halloween · hasta el 31 de octubre · 2 drones exclusivos</string>
+    <string name="case_shop_tab">Comprar cajas</string>
+    <string name="case_inventory_tab">Mis cajas</string>
+    <string name="case_inventory_empty">Aún no tienes cajas. Compra una para verla aquí.</string>
+    <string name="case_open_one">Abrir una</string>
+    <string name="case_open_all">Abrir todas</string>
+    <string name="case_sell_one">Vender · %1$s</string>
+    <string name="case_sell_all">Vender todo · %1$s</string>
+</resources>

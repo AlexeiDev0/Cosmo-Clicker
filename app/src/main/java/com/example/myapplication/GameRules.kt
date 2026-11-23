@@ -54,6 +54,7 @@ object GameRules {
         CaseType.COMMON -> mapOf(Rarity.COMMON to 78, Rarity.UNCOMMON to 17, Rarity.RARE to 4, Rarity.EPIC to 1, Rarity.LEGENDARY to 0)
         CaseType.RARE -> mapOf(Rarity.COMMON to 38, Rarity.UNCOMMON to 40, Rarity.RARE to 17, Rarity.EPIC to 4, Rarity.LEGENDARY to 1)
         CaseType.LEGENDARY -> mapOf(Rarity.COMMON to 15, Rarity.UNCOMMON to 28, Rarity.RARE to 37, Rarity.EPIC to 17, Rarity.LEGENDARY to 3)
+        CaseType.HALLOWEEN -> mapOf(Rarity.EPIC to 100)
     }
 
     fun droneSaleValue(baseValue: Double, ownedCount: Int): Double {

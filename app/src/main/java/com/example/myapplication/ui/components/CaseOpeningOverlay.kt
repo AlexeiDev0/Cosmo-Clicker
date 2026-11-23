@@ -59,10 +59,12 @@ fun CaseOpeningOverlay(
     var hasClickedToOpen by remember { mutableStateOf(false) }
     var currentFrame by remember { mutableIntStateOf(1) }
     var displayedCaseType by remember { mutableStateOf(caseType) }
+    var rewardPage by remember(showBundleSummary) { mutableIntStateOf(0) }
     val caseAccent = when (displayedCaseType) {
         CaseType.COMMON -> Color(0xFF9BBDC8)
         CaseType.RARE -> Color(0xFF79C6F4)
         CaseType.LEGENDARY -> Color(0xFFF0CB7D)
+        CaseType.HALLOWEEN -> Color(0xFFFFA44B)
     }
 
     // Сброс состояния при закрытии
@@ -302,32 +304,35 @@ fun CaseOpeningOverlay(
                     Text(stringResource(R.string.case_results_title), color = AppColors.Primary, fontSize = 26.sp, fontWeight = FontWeight.Black)
                     Text(stringResource(R.string.case_results_total, bundleRewards.sumOf { it.second }), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
                     Spacer(Modifier.height(18.dp))
-                    LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        itemsIndexed(bundleRewards, key = { _, reward -> reward.first.id }) { index, (drone, count) ->
-                            var visible by remember(drone.id, showBundleSummary) { mutableStateOf(false) }
-                            LaunchedEffect(showBundleSummary) {
-                                if (showBundleSummary) {
-                                    if (!reduceMotion) delay(index * 180L)
-                                    visible = true
-                                }
-                            }
-                            AnimatedVisibility(visible, enter = if (reduceMotion) fadeIn() else fadeIn(tween(420)) + slideInVertically(tween(420)) { it / 3 }) {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = Color(0xFF0D1B31),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, drone.rarity.color.copy(alpha = 0.5f))
-                                ) {
-                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        FleetIcon(item = drone, iconSize = 58.dp)
-                                        Spacer(Modifier.width(12.dp))
-                                        Column(Modifier.weight(1f)) {
-                                            Text(localizedDroneName(drone), color = drone.rarity.color, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                            Text(rarityLabel(drone.rarity), color = drone.rarity.color, fontSize = 11.sp)
+                    val totalRewards = bundleRewards.sumOf { it.second }
+                    val pageCount = (totalRewards + 9) / 10
+                    val pageRewards = sequence {
+                        bundleRewards.forEach { (drone, count) -> repeat(count) { yield(drone) } }
+                    }.drop(rewardPage * 10).take(10).toList()
+                    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        repeat(2) { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                repeat(5) { column ->
+                                    val drone = pageRewards.getOrNull(row * 5 + column)
+                                    Box(Modifier.weight(1f).height(88.dp), contentAlignment = Alignment.Center) {
+                                        if (drone != null) {
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                FleetIcon(item = drone, iconSize = 50.dp)
+                                                Text(localizedDroneName(drone), color = drone.rarity.color,
+                                                    fontSize = 8.sp, maxLines = 2, lineHeight = 9.sp,
+                                                    textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                                            }
                                         }
-                                        Text("×$count", color = drone.rarity.color, fontSize = 24.sp, fontWeight = FontWeight.Black)
                                     }
                                 }
+                            }
+                        }
+                        if (pageCount > 1) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Button(onClick = { rewardPage-- }, enabled = rewardPage > 0) { Text("‹") }
+                                Text("${rewardPage + 1}/$pageCount", color = Color.White)
+                                Button(onClick = { rewardPage++ }, enabled = rewardPage + 1 < pageCount) { Text("›") }
                             }
                         }
                     }

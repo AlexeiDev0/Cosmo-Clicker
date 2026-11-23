@@ -41,6 +41,10 @@ object MetaProgressEngine {
         return QuestEngine.reset(
             GameState(
                 discoveredDebrisIds = state.discoveredDebrisIds,
+                ownedCases = state.ownedCases,
+                casePurchasesByType = state.casePurchasesByType,
+                fleetCounts = state.fleetCounts.filterKeys { it in HalloweenEvent.exclusiveDroneIds },
+                discoveredDroneIds = state.discoveredDroneIds.filterTo(mutableSetOf()) { it in HalloweenEvent.exclusiveDroneIds },
                 prestigePoints = state.prestigePoints + reward,
                 technologies = state.technologies,
                 lastDailyRewardDay = state.lastDailyRewardDay,

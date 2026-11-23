@@ -184,8 +184,9 @@ private fun LegacyOperationsPanel(
 
 @Composable
 private fun DroneCollectionHeader(state: GameState, viewModel: GameViewModel) {
-    val discovered = viewModel.fleetItems.count { it.id in state.discoveredDroneIds || (state.fleetCounts[it.id] ?: 0) > 0 }
-    val total = viewModel.fleetItems.size.coerceAtLeast(1)
+    val discovered = viewModel.fleetItems.count { it.id !in com.example.myapplication.HalloweenEvent.exclusiveDroneIds &&
+        (it.id in state.discoveredDroneIds || (state.fleetCounts[it.id] ?: 0) > 0) }
+    val total = GameResourceRegistry.STANDARD_DRONE_COUNT
     val milestones = listOf(3, 6, 12, total).distinct()
     val nextMilestone = milestones.firstOrNull { it.toString() !in state.claimedCollectionMilestones }
     val activeCount = state.activeFleetCounts.values.sum()
@@ -453,14 +454,94 @@ fun ShopLauncherButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun MysteryCaseRow(viewModel: GameViewModel, state: GameState) {
     val totalDrones = state.fleetCounts.values.sum()
+    var selectedCaseTab by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        CaseType.entries.forEach { type -> CaseTypeRow(viewModel, state, type, totalDrones) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SpaceTab(stringResource(R.string.case_shop_tab), selectedCaseTab == 0, { selectedCaseTab = 0 }, Modifier.weight(1f))
+            SpaceTab(stringResource(R.string.case_inventory_tab), selectedCaseTab == 1, { selectedCaseTab = 1 }, Modifier.weight(1f))
+        }
+        if (com.example.myapplication.HalloweenEvent.isActive()) {
+            Text(stringResource(R.string.halloween_event_banner), color = Color(0xFFFFA44B), fontWeight = FontWeight.Bold, modifier = Modifier.padding(8.dp))
+        }
+        if (selectedCaseTab == 0) {
+            CaseType.entries.filter { it != CaseType.HALLOWEEN || com.example.myapplication.HalloweenEvent.isActive() }
+                .forEach { type -> CaseTypeRow(viewModel, state, type, totalDrones) { selectedCaseTab = 1 } }
+        } else {
+            CaseInventory(viewModel, state)
+        }
+    }
+}
+
+@Composable
+private fun CaseInventory(viewModel: GameViewModel, state: GameState) {
+    val types = CaseType.entries.filter { (state.ownedCases[it] ?: 0) > 0 }
+    if (types.isEmpty()) {
+        Text(stringResource(R.string.case_inventory_empty), color = AppColors.TextMuted, modifier = Modifier.padding(16.dp))
+    }
+    types.forEach { type ->
+        val count = state.ownedCases[type] ?: 0
+        val title = when (type) {
+            CaseType.COMMON -> R.string.common_case
+            CaseType.RARE -> R.string.rare_case
+            CaseType.LEGENDARY -> R.string.legendary_case
+            CaseType.HALLOWEEN -> R.string.halloween_case
+        }
+        var page by remember(type) { mutableIntStateOf(0) }
+        val pageCount = (count + 9) / 10
+        if (page >= pageCount) page = (pageCount - 1).coerceAtLeast(0)
+        Column(
+            Modifier.fillMaxWidth().background(Color(0xFF17283D), RoundedCornerShape(14.dp)).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("${stringResource(title)} · ×$count", color = Color.White, fontWeight = FontWeight.Bold)
+            repeat(2) { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    repeat(5) { column ->
+                        val index = page * 10 + row * 5 + column
+                        Box(Modifier.weight(1f).height(54.dp), contentAlignment = Alignment.Center) {
+                            if (index < count) Image(
+                                painterResource(GameResourceRegistry.caseFrame(type, 1)),
+                                contentDescription = stringResource(title),
+                                modifier = Modifier.size(50.dp), contentScale = ContentScale.Fit
+                            )
+                        }
+                    }
+                }
+            }
+            if (pageCount > 1) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { page-- }, enabled = page > 0) { Text("‹") }
+                    Text("${page + 1}/$pageCount", color = AppColors.TextMuted)
+                    TextButton(onClick = { page++ }, enabled = page + 1 < pageCount) { Text("›") }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { viewModel.openOwnedCases(type, 1) }, Modifier.weight(1f)) {
+                    Text(stringResource(R.string.case_open_one), maxLines = 1, fontSize = 11.sp)
+                }
+                Button(onClick = { viewModel.openOwnedCases(type, count) }, Modifier.weight(1f)) {
+                    Text(stringResource(R.string.case_open_all), maxLines = 1, fontSize = 11.sp)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { viewModel.sellOwnedCases(type, 1) }, Modifier.weight(1f)) {
+                    Text(stringResource(R.string.case_sell_one, formatNum(com.example.myapplication.CaseController.sellValue(type))), maxLines = 1, fontSize = 10.sp)
+                }
+                OutlinedButton(onClick = { viewModel.sellOwnedCases(type, count) }, Modifier.weight(1f)) {
+                    Text(stringResource(R.string.case_sell_all, formatNum(com.example.myapplication.CaseController.sellValue(type) * count)), maxLines = 1, fontSize = 10.sp)
+                }
+            }
+        }
     }
 }
 
 @Composable
 private fun CaseOdds(type: CaseType) {
     Text(stringResource(R.string.case_currency_notice), color = AppColors.TextMuted, fontSize = 11.sp)
+    if (type == CaseType.HALLOWEEN) {
+        Text(stringResource(R.string.halloween_case_guarantee), color = Color(0xFFFFA44B), fontSize = 12.sp)
+        return
+    }
     com.example.myapplication.GameRules.caseRarityWeights(type).forEach { (rarity, chance) ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(when (rarity) {
@@ -478,10 +559,11 @@ private fun CaseOdds(type: CaseType) {
 }
 
 @Composable
-private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseType, totalDrones: Int) {
+private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseType, totalDrones: Int, onBought: () -> Unit) {
     val typePurchases = state.casePurchasesByType[type] ?: 0
     val caseCost = viewModel.calculateCaseCost(typePurchases, type)
     val maxAffordable = viewModel.maxAffordableCases(state.totalDebris, typePurchases, type)
+        .coerceAtMost(100 - (state.ownedCases[type] ?: 0))
     var showBundleDialog by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
     var selectedCaseCount by remember { mutableIntStateOf(1) }
@@ -489,16 +571,19 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
         CaseType.COMMON -> Color(0xFF9BBDC8)
         CaseType.RARE -> Color(0xFF79C6F4)
         CaseType.LEGENDARY -> Color(0xFFF0CB7D)
+        CaseType.HALLOWEEN -> Color(0xFFFFA44B)
     }
     val title = when (type) {
         CaseType.COMMON -> R.string.common_case
         CaseType.RARE -> R.string.rare_case
         CaseType.LEGENDARY -> R.string.legendary_case
+        CaseType.HALLOWEEN -> R.string.halloween_case
     }
     val description = when (type) {
         CaseType.COMMON -> R.string.case_common_description
         CaseType.RARE -> R.string.case_rare_description
         CaseType.LEGENDARY -> R.string.case_legendary_description
+        CaseType.HALLOWEEN -> R.string.halloween_case_description
     }
     Column(
         modifier = Modifier
@@ -541,7 +626,7 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
                 }
             }
         }
-        val caseEnabled = state.totalDebris >= caseCost
+        val caseEnabled = maxAffordable >= 1
         Button(
             modifier = Modifier.fillMaxWidth().height(48.dp),
             enabled = caseEnabled,
@@ -551,7 +636,10 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
                     selectedCaseCount = 1
                     showBundleDialog = true
                 }
-                else viewModel.startOpeningCase(type)
+                else {
+                    viewModel.buyCases(type, 1)
+                    onBought()
+                }
             }
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -605,7 +693,7 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
                     Slider(
                         value = selectedCaseCount.toFloat(),
                         onValueChange = { selectedCaseCount = it.toInt().coerceIn(1, maxAffordable) },
-                        valueRange = 1f..maxAffordable.toFloat(),
+                        valueRange = 1f..maxAffordable.coerceAtMost(100).toFloat(),
                         modifier = Modifier.fillMaxWidth(0.82f).height(48.dp),
                         colors = SliderDefaults.colors(
                             thumbColor = accent,
@@ -615,7 +703,7 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
                     )
                     Row(Modifier.fillMaxWidth(0.82f), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("1", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
-                        Text(stringResource(R.string.max_cases_short, maxAffordable), color = accent, fontSize = 11.sp)
+                        Text(stringResource(R.string.max_cases_short, maxAffordable.coerceAtMost(100)), color = accent, fontSize = 11.sp)
                     }
                 }
             },
@@ -627,7 +715,8 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
                             .background(Brush.horizontalGradient(listOf(accent.copy(.34f), Color(0xFF111D30))))
                             .clickable {
                             showBundleDialog = false
-                            viewModel.startOpeningCases(type, selectedCaseCount)
+                            viewModel.buyCases(type, selectedCaseCount)
+                            onBought()
                         },
                         contentAlignment = Alignment.Center
                     ) {

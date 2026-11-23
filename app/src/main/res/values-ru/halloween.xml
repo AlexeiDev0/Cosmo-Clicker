@@ -1,0 +1,15 @@
+<resources>
+    <string name="halloween_case">Хэллоуинский кейс</string>
+    <string name="halloween_case_description">Доступен до 31 октября 2026 года включительно (по местному времени устройства). В каждом кейсе один из двух уникальных хэллоуинских дронов. Они останутся во флоте после события.</string>
+    <string name="halloween_case_guarantee" formatted="false">Тыквенный призрак или Призрачная летучая мышь · 100%</string>
+    <string name="halloween_drone">Тыквенный призрак</string>
+    <string name="halloween_drone_bat">Призрачная летучая мышь</string>
+    <string name="halloween_event_banner">Хэллоуинское событие · до 31 октября · 2 уникальных дрона</string>
+    <string name="case_shop_tab">Купить кейсы</string>
+    <string name="case_inventory_tab">Мои кейсы</string>
+    <string name="case_inventory_empty">Кейсов пока нет. Купите кейс, чтобы он появился здесь.</string>
+    <string name="case_open_one">Открыть 1</string>
+    <string name="case_open_all">Открыть все</string>
+    <string name="case_sell_one">Продать · %1$s</string>
+    <string name="case_sell_all">Все · %1$s</string>
+</resources>

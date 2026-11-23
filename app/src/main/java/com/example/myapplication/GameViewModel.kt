@@ -43,7 +43,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         "Ghost Glider", "Plasma Prowler", "Neon Nibbler", "Cyber Cicada", "Titan Talon",
         "Iron Icarus", "Gold Guardian", "Gilded Golem", "Quartz Quill", "Silver Spectre",
         "Diamond Diver", "Onyx Orb", "Obsidian Owl", "Quantum Quark",
-        "Mantis Scout", "Comet Ray", "Prism Sentinel", "Aurora Crown", "Tidal Manta", "Ion Kite", "Nebula Wasp", "Helios Tug", "Frost Falcon", "Eclipse Monarch", "Merchant Manta", "Caravan Crown"
+        "Mantis Scout", "Comet Ray", "Prism Sentinel", "Aurora Crown", "Tidal Manta", "Ion Kite", "Nebula Wasp", "Helios Tug", "Frost Falcon", "Eclipse Monarch", "Merchant Manta", "Caravan Crown", "Pumpkin Wraith", "Phantom Bat"
     )
 
     val clickItems = listOf(
@@ -72,6 +72,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val rarity = when {
             i == 40 -> Rarity.RARE
             i == 41 -> Rarity.EPIC
+            i == 42 -> Rarity.EPIC
+            i == 43 -> Rarity.EPIC
             i == 34 -> Rarity.UNCOMMON
             i == 35 || i == 38 -> Rarity.RARE
             i == 36 -> Rarity.EPIC
@@ -90,6 +92,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             base = when (i) {
                 40 -> 75_000.0
                 41 -> 150_000.0
+                42 -> 150_000.0
+                43 -> 150_000.0
                 else -> 250.0 * 1.45.pow(i.toDouble() - 1)
             },
             iconRes = GameResourceRegistry.drone(i),
@@ -282,6 +286,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 prefs.getInt("casesPurchased_${type.name}", if (type == CaseType.COMMON) prefs.getInt("casesPurchased", 0) else 0)
                     .coerceAtLeast(0)
             },
+            ownedCases = CaseType.entries.associateWith { type ->
+                prefs.getInt("ownedCases_${type.name}", 0).coerceIn(0, 100)
+            },
             activeQuests = activeQuests,
             completedQuestIds = prefs.getStringSet("completedQuestIds", emptySet()) ?: emptySet(),
             activeEffects = SkillType.entries.mapNotNull { skill ->
@@ -379,6 +386,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             putInt("casesPurchased", state.casesPurchased)
             CaseType.entries.forEach { type ->
                 putInt("casesPurchased_${type.name}", state.casePurchasesByType[type] ?: 0)
+                putInt("ownedCases_${type.name}", state.ownedCases[type] ?: 0)
             }
             putInt("prestigePoints", state.prestigePoints)
             putStringSet("discoveredDebrisIds", state.discoveredDebrisIds.map { it.toString() }.toSet())
@@ -1331,6 +1339,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun buyCases(type: CaseType, count: Int) {
+        updateStoreState("buy_case:$type") { state -> CaseController.purchaseToInventory(state, type, count) }
+    }
+
+    fun openOwnedCases(type: CaseType, count: Int) {
+        updateStoreState("open_case:$type") { state -> CaseController.openOwned(state, type, count) }
+    }
+
+    fun sellOwnedCases(type: CaseType, count: Int) {
+        updateStoreState("sell_case:$type") { state -> CaseController.sellOwned(state, type, count) }
+    }
+
     fun calculateCaseCost(casesPurchased: Int, type: CaseType = CaseType.COMMON): Double =
         CaseController.cost(casesPurchased, type)
 
@@ -1366,7 +1386,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val caseType = state.openingCaseType ?: return state
             if (!state.isOpeningCase) return state
             val rolledRarity = GameRules.rollCaseRarity(caseType, randomProvider.nextInt(100))
-            val availableDrones = fleetItems.filter { it.rarity == rolledRarity && it.id !in setOf("drone_40", "drone_41") }
+            val availableDrones = if (caseType == CaseType.HALLOWEEN) {
+                HalloweenEvent.exclusiveDroneIds.mapNotNull(fleetById::get)
+            } else fleetItems.filter { it.rarity == rolledRarity && it.id !in setOf("drone_40", "drone_41") && it.id !in HalloweenEvent.exclusiveDroneIds }
             val notYetDropped = availableDrones.filterNot { it.id in state.caseBundleRewards }
             val selectionPool = notYetDropped.ifEmpty { availableDrones }
             // The first progression objective teaches case opening without trapping

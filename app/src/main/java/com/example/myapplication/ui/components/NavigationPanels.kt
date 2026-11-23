@@ -239,7 +239,8 @@ fun DroneHangarPanel(viewModel: GameViewModel, state: GameState, onClose: () -> 
     var filter by rememberSaveable { mutableStateOf(HangarFilter.ALL) }
     val active = state.activeFleetCounts.values.sum()
     val owned = state.fleetCounts.values.sum()
-    val discovered = viewModel.fleetItems.count { it.id in state.discoveredDroneIds || (state.fleetCounts[it.id] ?: 0) > 0 }
+    val discovered = viewModel.fleetItems.count { it.id !in com.example.myapplication.HalloweenEvent.exclusiveDroneIds &&
+        (it.id in state.discoveredDroneIds || (state.fleetCounts[it.id] ?: 0) > 0) }
     // One clock drives the entire grid. A transition per card kept every off-screen
     // drone animating and scaled linearly with the collection size.
     val hangarMotion = if (!com.example.myapplication.ui.theme.LocalReducedMotion.current) rememberInfiniteTransition(label = "hangar_hover") else null
@@ -277,7 +278,7 @@ fun DroneHangarPanel(viewModel: GameViewModel, state: GameState, onClose: () -> 
                             Text(stringResource(R.string.hangar_fleet_ready), color = AppColors.TextMuted, fontSize = 11.sp)
                         }
                         Surface(shape = RoundedCornerShape(10.dp), color = AppColors.Primary.copy(alpha = .13f)) {
-                            Text("$discovered / ${viewModel.fleetItems.size}", Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = AppColors.Primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("$discovered / ${com.example.myapplication.GameResourceRegistry.STANDARD_DRONE_COUNT}", Modifier.padding(horizontal = 10.dp, vertical = 6.dp), color = AppColors.Primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     HangarCapacityLine(stringResource(R.string.drones_in_flight), active, viewModel.activeDroneCapacity(state), AppColors.Primary)
@@ -513,7 +514,7 @@ fun AchievementsPanel(viewModel: GameViewModel, state: GameState, onClose: () ->
     val upgradeIds = viewModel.clickItems.map { it.id }
     val progressCategories = OverallProgressEngine.categories(state, upgradeIds)
     val overallProgress = OverallProgressEngine.percent(state, upgradeIds)
-    val collection = GalacticCollectionEngine.progress(state, viewModel.fleetItems.size)
+    val collection = GalacticCollectionEngine.progress(state, com.example.myapplication.GameResourceRegistry.STANDARD_DRONE_COUNT)
     Card(
         modifier = modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(0.76f),
         shape = RoundedCornerShape(topStart = SpaceDesign.SheetRadius, topEnd = SpaceDesign.SheetRadius),
@@ -880,7 +881,7 @@ fun StatisticsPanel(viewModel: GameViewModel, state: GameState, onClose: () -> U
         item(key = "clicks") { StatisticRow(stringResource(R.string.stat_clicks), state.lifetimeStats.clicks.toString()) }
         item(key = "combo") { StatisticRow(stringResource(R.string.stat_best_combo), state.lifetimeStats.bestCombo.toString()) }
         item(key = "debris") { StatisticRow(stringResource(R.string.stat_debris_collected), formatNum(state.lifetimeStats.debrisCollected.toDouble())) }
-        item(key = "drones") { StatisticRow(stringResource(R.string.stat_drones_discovered), "${state.discoveredDroneIds.size}/${viewModel.fleetItems.size}") }
+        item(key = "drones") { StatisticRow(stringResource(R.string.stat_drones_discovered), "${state.discoveredDroneIds.count { it !in com.example.myapplication.HalloweenEvent.exclusiveDroneIds }}/${com.example.myapplication.GameResourceRegistry.STANDARD_DRONE_COUNT}") }
         item(key = "cases") { StatisticRow(stringResource(R.string.stat_cases_opened), state.lifetimeStats.casesOpened.toString()) }
         item(key = "events") { StatisticRow(stringResource(R.string.stat_events_completed), state.lifetimeStats.eventsCompleted.toString()) }
         item(key = "quests") { StatisticRow(stringResource(R.string.stat_quests), state.completedQuestIds.size.toString()) }

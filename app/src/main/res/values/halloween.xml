@@ -1,0 +1,15 @@
+<resources>
+    <string name="halloween_case">Halloween Case</string>
+    <string name="halloween_case_description">Available through October 31, 2026 (device local time). Each case contains one of two exclusive Halloween drones. They stay in your fleet after the event.</string>
+    <string name="halloween_case_guarantee" formatted="false">Pumpkin Wraith or Phantom Bat · 100% exclusive</string>
+    <string name="halloween_drone">Pumpkin Wraith</string>
+    <string name="halloween_drone_bat">Phantom Bat</string>
+    <string name="halloween_event_banner">Halloween event · until October 31 · 2 exclusive drones</string>
+    <string name="case_shop_tab">Buy cases</string>
+    <string name="case_inventory_tab">My cases</string>
+    <string name="case_inventory_empty">No cases yet. Buy one to add it here.</string>
+    <string name="case_open_one">Open one</string>
+    <string name="case_open_all">Open all</string>
+    <string name="case_sell_one">Sell · %1$s</string>
+    <string name="case_sell_all">Sell all · %1$s</string>
+</resources>

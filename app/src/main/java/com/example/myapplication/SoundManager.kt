@@ -109,7 +109,7 @@ class SoundManager(context: Context) : AutoCloseable {
     }
 
     fun playCaseOpeningPulse(frame: Int, type: CaseType) {
-        val boost = when (type) { CaseType.COMMON -> 0; CaseType.RARE -> 30; CaseType.LEGENDARY -> 70 }
+        val boost = when (type) { CaseType.COMMON -> 0; CaseType.RARE -> 30; CaseType.LEGENDARY -> 70; CaseType.HALLOWEEN -> 55 }
         vibrate(if (frame >= 8) 90L else 12L + frame * 2L, (35 + frame * 18 + boost).coerceIn(1, 255))
         play(if (frame >= 8) R.raw.sfx_case_reveal else R.raw.sfx_case_pulse,
             if (frame >= 8) .5f else .2f, rate = (0.85f + frame * .06f).coerceAtMost(1.3f))

@@ -126,7 +126,7 @@ object GalacticCollectionEngine {
             totalEventTypes = GameEventType.entries.size,
             achievements = state.claimedAchievementIds.size,
             totalAchievements = AchievementEngine.definitions.size,
-            droneDiscoveries = state.discoveredDroneIds.size.coerceAtMost(totalDrones),
+            droneDiscoveries = state.discoveredDroneIds.count { it !in HalloweenEvent.exclusiveDroneIds }.coerceAtMost(totalDrones),
             totalDrones = totalDrones,
             debrisTypes = state.discoveredDebrisIds.size
         )

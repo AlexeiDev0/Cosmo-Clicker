@@ -23,7 +23,7 @@ object DroneFusionEngine {
 
     fun rewards(fleet: List<FleetConfig>, recipe: DroneFusionRecipe): List<FleetConfig> =
         fleet.filter {
-            it.rarity == recipe.target && it.id !in setOf("drone_40", "drone_41")
+            it.rarity == recipe.target && it.id !in setOf("drone_40", "drone_41") && it.id !in HalloweenEvent.exclusiveDroneIds
         }
 
     fun fuse(

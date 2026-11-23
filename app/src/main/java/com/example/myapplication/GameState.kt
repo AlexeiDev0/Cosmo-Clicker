@@ -45,7 +45,8 @@ enum class QuestDifficulty { EASY, MEDIUM, HARD }
 enum class CaseType(val priceMultiplier: Double, val growthMultiplier: Double) {
     COMMON(1.0, 1.15),
     RARE(5.0, 1.25),
-    LEGENDARY(20.0, 1.40);
+    LEGENDARY(20.0, 1.40),
+    HALLOWEEN(40.0, 1.25);
 
     val premiumChance: Int
         get() = GameRules.caseRarityWeights(this).filterKeys {
@@ -111,6 +112,7 @@ data class GameState(
     val showCaseBundleSummary: Boolean = false,
     val casesPurchased: Int = 0,
     val casePurchasesByType: Map<CaseType, Int> = emptyMap(),
+    val ownedCases: Map<CaseType, Int> = emptyMap(),
     val lastDroppedDroneId: String? = null,
     val infectedDroneId: Long? = null,
     val activeQuests: List<Quest> = emptyList(),

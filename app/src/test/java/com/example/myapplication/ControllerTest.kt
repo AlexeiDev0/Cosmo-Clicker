@@ -38,7 +38,7 @@ class ControllerTest {
             val balance = 10_000_000.0
             val cost = CaseController.bundleCost(2, type, 3)
             val initial = GameState(totalDebris = balance, casePurchasesByType = mapOf(type to 2))
-            val purchased = CaseController.startOpening(initial, type, 3)!!
+            val purchased = CaseController.startOpening(initial, type, 3, 1792843200000L)!!
             assertEquals(balance - cost, purchased.totalDebris, 0.0)
             assertNull(CaseController.startOpening(purchased, type, 3))
         }
