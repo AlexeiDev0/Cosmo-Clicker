@@ -26,6 +26,34 @@ foreach ($language in $languages) {
 }
 $html = @'
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Salvage — Политика конфиденциальности / Privacy policy</title><style>body{font:16px/1.65 system-ui;max-width:850px;margin:40px auto;padding:0 20px;color:#182b3e}article{white-space:pre-line;margin:40px 0}a{color:#145c85}@media print{nav{display:none}article{break-before:page}}</style></head><body><nav><a href="#ru">Русский</a> · <a href="#en">English</a> · <a href="#es">Español</a> · <a href="mailto:alex.fitlin@gmail.com">alex.fitlin@gmail.com</a></nav>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Salvage — Privacy Policy</title>
+<style>body{font:16px/1.65 system-ui,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;color:#182b3e}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav button{font:inherit;padding:5px 12px;border:1px solid #145c85;border-radius:6px;background:white;color:#145c85;cursor:pointer}nav button[aria-pressed="true"]{background:#145c85;color:white}article{white-space:pre-line;margin:36px 0}article[hidden]{display:none}a{color:#145c85}@media print{nav{display:none}}</style></head>
+<body><nav aria-label="Policy language">
+<button type="button" data-language="en" aria-pressed="true">English</button>
+<button type="button" data-language="es" aria-pressed="false">Espa&#241;ol</button>
+<button type="button" data-language="ru" aria-pressed="false">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</button>
+<a href="mailto:alex.fitlin@gmail.com">alex.fitlin@gmail.com</a></nav>
 '@
-[IO.File]::WriteAllText((Join-Path $root 'docs/privacy-policy.html'), $html + "`n" + ($articles -join "`n") + "`n</body></html>`n", $utf8)
+$articles[1] = $articles[1].Replace('<article id="ru"', '<article hidden id="ru"')
+$articles[2] = $articles[2].Replace('<article id="es"', '<article hidden id="es"')
+$footer = @'
+<script>
+const languages = ['en', 'es', 'ru'];
+function selectLanguage(language) {
+  if (!languages.includes(language)) language = 'en';
+  document.documentElement.lang = language;
+  for (const code of languages) {
+    document.getElementById(code).hidden = code !== language;
+    document.querySelector(`[data-language="${code}"]`).setAttribute('aria-pressed', String(code === language));
+  }
+}
+document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
+  location.hash = button.dataset.language;
+  selectLanguage(button.dataset.language);
+}));
+window.addEventListener('hashchange', () => selectLanguage(location.hash.slice(1)));
+selectLanguage(location.hash.slice(1));
+</script></body></html>
+'@
+[IO.File]::WriteAllText((Join-Path $root 'docs/privacy-policy.html'), $html + "`n" + ($articles -join "`n") + "`n" + $footer + "`n", $utf8)

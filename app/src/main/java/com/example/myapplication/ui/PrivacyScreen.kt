@@ -67,6 +67,10 @@ fun PrivacyPolicyLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
 private fun PrivacyPolicyContent() {
     val uriHandler = LocalUriHandler.current
     Text(stringResource(R.string.privacy_policy_body), style = MaterialTheme.typography.bodyMedium)
+    TextButton(onClick = { uriHandler.openUri("https://alexeidev0.github.io/Cosmo-Clicker/privacy-policy.html") }) {
+        Text(stringResource(R.string.privacy_open_web), color = Color(0xFF62ABFF),
+            textDecoration = TextDecoration.Underline)
+    }
     TextButton(onClick = { uriHandler.openUri("mailto:alex.fitlin@gmail.com") }) {
         Text("alex.fitlin@gmail.com", color = Color(0xFF62ABFF))
     }

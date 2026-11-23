@@ -2,4 +2,5 @@
     <string name="privacy_short_title">¿Aceptas nuestra política de privacidad?</string>
     <string name="privacy_short_accept">Aceptar y jugar</string>
     <string name="privacy_short_decline">Salir</string>
+    <string name="privacy_open_web">Abrir la política en el navegador</string>
 </resources>

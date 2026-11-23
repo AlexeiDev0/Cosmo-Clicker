@@ -1,5 +1,12 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Salvage — Политика конфиденциальности / Privacy policy</title><style>body{font:16px/1.65 system-ui;max-width:850px;margin:40px auto;padding:0 20px;color:#182b3e}article{white-space:pre-line;margin:40px 0}a{color:#145c85}@media print{nav{display:none}article{break-before:page}}</style></head><body><nav><a href="#ru">Русский</a> · <a href="#en">English</a> · <a href="#es">Español</a> · <a href="mailto:alex.fitlin@gmail.com">alex.fitlin@gmail.com</a></nav>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Salvage — Privacy Policy</title>
+<style>body{font:16px/1.65 system-ui,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;color:#182b3e}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav button{font:inherit;padding:5px 12px;border:1px solid #145c85;border-radius:6px;background:white;color:#145c85;cursor:pointer}nav button[aria-pressed="true"]{background:#145c85;color:white}article{white-space:pre-line;margin:36px 0}article[hidden]{display:none}a{color:#145c85}@media print{nav{display:none}}</style></head>
+<body><nav aria-label="Policy language">
+<button type="button" data-language="en" aria-pressed="true">English</button>
+<button type="button" data-language="es" aria-pressed="false">Espa&#241;ol</button>
+<button type="button" data-language="ru" aria-pressed="false">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</button>
+<a href="mailto:alex.fitlin@gmail.com">alex.fitlin@gmail.com</a></nav>
 <article id="en" lang="en">Space Salvage — privacy policy
 Version 11 &#183; 19 October 2026
 
@@ -41,7 +48,7 @@ The game stores the cumulative time spent in active gameplay locally to unlock t
 
 Drone fusion
 Fusion spends two healthy reserve drones of the same rarity. The success chance is shown before confirmation. Both drones are consumed; success adds one random drone of the target rarity and failure gives no reward. Fusion does not involve real-money purchases, cash prizes or a required advertising view. The resulting fleet inventory, drone discoveries and quest progress are stored in the existing local save. No separate history of fusion attempts is saved. The selected pair and animation state exist only in the current workshop window; closing it does not undo an already confirmed outcome. Selection and fusion do not themselves initiate advertising requests or send the pair or outcome to the developer. The animation is drawn locally, with reduced-motion preferences applied. The backup and deletion rules described above also apply to the updated inventory.</article>
-<article id="ru" lang="ru">Space Salvage — политика конфиденциальности
+<article hidden id="ru" lang="ru">Space Salvage — политика конфиденциальности
 Версия 11 &#183; 19 октября 2026 года
 
 Локальные данные и их назначение
@@ -82,7 +89,7 @@ Android может копировать прогресс и настройки �
 
 Слияние дронов
 Для слияния расходуются два исправных дрона одной редкости из резерва. Шанс успеха показан до подтверждения. Оба дрона исчезают: при успехе добавляется один случайный дрон указанной редкости, при неудаче награды нет. Слияние не предусматривает покупки за реальные деньги, денежные призы или обязательный просмотр рекламы. Итоговый состав флота, открытия дронов и прогресс заданий записываются в существующее локальное сохранение. Отдельная история попыток слияния не сохраняется. Выбранная пара и состояние анимации существуют только в текущем окне мастерской; его закрытие не отменяет уже подтверждённый результат. Выбор пары и слияние сами по себе не инициируют рекламные запросы и не отправляют выбранных дронов или результат разработчику. Анимация рисуется локально с учётом настройки уменьшения движения. Описанные выше правила резервного копирования и удаления также относятся к изменённому составу флота.</article>
-<article id="es" lang="es">Space Salvage — pol&#237;tica de privacidad
+<article hidden id="es" lang="es">Space Salvage — pol&#237;tica de privacidad
 Versi&#243;n 11 &#183; 19 de octubre de 2026
 
 Datos locales y finalidad
@@ -123,4 +130,20 @@ El juego guarda localmente el tiempo acumulado de juego activo para los logros d
 
 Fusi&#243;n de drones
 La fusi&#243;n consume dos drones sanos de reserva de la misma rareza. La probabilidad de &#233;xito se muestra antes de confirmar. Ambos drones se consumen: el &#233;xito a&#241;ade un dron aleatorio de la rareza indicada y el fallo no da recompensa. No hay compras con dinero real, premios en efectivo ni anuncios obligatorios para fusionar. La flota resultante, los descubrimientos de drones y el progreso de misiones se guardan en la partida local existente. No se guarda un historial separado de intentos de fusi&#243;n. La pareja elegida y el estado de la animaci&#243;n solo existen en la ventana actual del taller; cerrarla no deshace un resultado ya confirmado. Elegir o fusionar drones no inicia por s&#237; mismo solicitudes publicitarias ni env&#237;a la pareja o el resultado al desarrollador. La animaci&#243;n se dibuja localmente y respeta el ajuste de movimiento reducido. Las reglas de copia de seguridad y eliminaci&#243;n anteriores tambi&#233;n se aplican a la flota actualizada.</article>
-</body></html>
+<script>
+const languages = ['en', 'es', 'ru'];
+function selectLanguage(language) {
+  if (!languages.includes(language)) language = 'en';
+  document.documentElement.lang = language;
+  for (const code of languages) {
+    document.getElementById(code).hidden = code !== language;
+    document.querySelector(`[data-language="${code}"]`).setAttribute('aria-pressed', String(code === language));
+  }
+}
+document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
+  location.hash = button.dataset.language;
+  selectLanguage(button.dataset.language);
+}));
+window.addEventListener('hashchange', () => selectLanguage(location.hash.slice(1)));
+selectLanguage(location.hash.slice(1));
+</script></body></html>
