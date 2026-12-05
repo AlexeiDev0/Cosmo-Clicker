@@ -62,6 +62,7 @@ import com.example.myapplication.RewardedAdsController
 import com.example.myapplication.RewardedAdStatus
 import com.example.myapplication.RewardedBonusEngine
 import com.example.myapplication.ShopAdReward
+import com.example.myapplication.DailyRewardEngine
 import android.widget.Toast
 import com.example.myapplication.ui.components.*
 import com.example.myapplication.ui.theme.AppColors
@@ -305,9 +306,10 @@ fun GameScreen(
         }
     }
 
-    CompositionLocalProvider(LocalButtonSound provides {
-        if (currentSoundEnabled) soundManager.playButtonClick()
-    }) {
+    CompositionLocalProvider(
+        LocalButtonSound provides { if (currentSoundEnabled) soundManager.playButtonClick() },
+        LocalDroneActionSound provides { launch -> if (currentSoundEnabled) soundManager.playDroneAction(launch) }
+    ) {
     val spaceMotion = if (!reducedMotion && sceneActive) rememberInfiniteTransition(label = "space_background") else null
     val galaxyPhase = spaceMotion?.animateFloat(
         initialValue = 0f, targetValue = 1f,
@@ -440,6 +442,22 @@ fun GameScreen(
                     }
                 }
 
+                if (DailyRewardEngine.canClaim(state)) {
+                    Button(
+                        onClick = { isQuestOpen = true },
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)
+                            .heightIn(min = 44.dp).zIndex(5f),
+                        style = CosmicButtonStyle.Reward,
+                        generatedArtwork = false,
+                        compact = true
+                    ) {
+                        Icon(painterResource(R.drawable.minimal_case_common_1_v5), null,
+                            Modifier.size(22.dp), tint = Color.Unspecified)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.daily_gift_short))
+                    }
+                }
+
                 state.activeEvent?.let { event ->
                     Image(
                         painter = painterResource(R.drawable.bg_event_operations_v3),
@@ -526,9 +544,10 @@ fun GameScreen(
                 state = state,
                 onClose = { isShopOpen = false },
                 modifier = Modifier.align(Alignment.BottomCenter),
-                adRewards = {
+                adRewards = { rewardType ->
                     if (BuildConfig.ADS_ENABLED && rewardedAds != null) ShopAdRewards(
                         state = state, amount = viewModel.shopAdDebrisReward(state), status = adStatus,
+                        rewardType = rewardType,
                         onWatch = { type, amount ->
                             val offerId = if (pendingAdReward == null && !adShowing && adStatus != RewardedAdStatus.LOADING)
                                 viewModel.beginShopAdOffer(type, amount) else null
@@ -582,10 +601,10 @@ fun GameScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .background(Color(0xB80A1322))
+                    .background(AppColors.SpaceBlack.copy(alpha = .94f))
                     .navigationBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 GameNavigationButton(
@@ -593,6 +612,7 @@ fun GameScreen(
                     label = R.string.goals,
                     description = R.string.goals,
                     onClick = { isQuestOpen = true },
+                    showBadge = DailyRewardEngine.canClaim(state),
                     modifier = Modifier.weight(1f)
                 )
                 GameNavigationButton(
@@ -964,20 +984,15 @@ private fun GameNavigationButton(
     label: Int,
     description: Int,
     onClick: () -> Unit,
+    showBadge: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val accent = when (icon) {
-        R.drawable.ic_nav_shop_minimal -> Color(0xFFE8AB65)
-        R.drawable.ic_nav_quests_minimal -> Color(0xFF83CDA7)
-        R.drawable.ic_nav_hangar_minimal -> Color(0xFFF0A278)
-        R.drawable.ic_nav_fusion -> Color(0xFFC6A1FF)
-        else -> Color(0xFF93B9EB)
-    }
     Button(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = 64.dp, max = 76.dp),
-        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = accent),
+            .heightIn(min = 64.dp, max = 72.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = AppColors.Surface),
+        style = com.example.myapplication.ui.components.CosmicButtonStyle.Secondary,
         compact = true,
         generatedArtwork = false,
         contentPadding = PaddingValues(horizontal = 3.dp, vertical = 4.dp)
@@ -986,16 +1001,22 @@ private fun GameNavigationButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = stringResource(description),
-            modifier = Modifier.size(26.dp),
-            tint = Color.Unspecified
-        )
-        Spacer(Modifier.height(6.dp))
+        Box {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = stringResource(description),
+                modifier = Modifier.size(24.dp),
+                tint = Color.Unspecified
+            )
+            if (showBadge) Box(
+                Modifier.align(Alignment.TopEnd).size(8.dp)
+                    .background(AppColors.Warning, CircleShape)
+            )
+        }
+        Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(label),
-            color = Color.White.copy(alpha = 0.88f),
+            color = AppColors.TextPrimary,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,

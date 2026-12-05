@@ -5,9 +5,9 @@ import androidx.compose.ui.unit.dp
 /** Shared visual rhythm for game surfaces and controls. */
 object SpaceDesign {
     // Sheet, card, and control are the only standard shape levels.
-    val SheetRadius = 24.dp
-    val CardRadius = 20.dp
-    val ControlRadius = 16.dp
+    val SheetRadius = 20.dp
+    val CardRadius = 14.dp
+    val ControlRadius = 10.dp
 
     val Space2 = 2.dp
     val Space4 = 4.dp

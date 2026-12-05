@@ -117,6 +117,9 @@ fun QuestPanel(
                         ) {
                             Text(stringResource(R.string.daily_reward_title), color = Color.White, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.daily_reward_day, reward.day, formatNum(reward.debris)), color = AppColors.TextMuted, fontSize = 11.sp)
+                            Text(stringResource(R.string.daily_reward_case,
+                                stringResource(if (reward.caseType == com.example.myapplication.CaseType.RARE) R.string.rare_case else R.string.common_case)),
+                                color = AppColors.Warning, fontSize = 12.sp)
                             Text(stringResource(R.string.daily_reward_growth), color = AppColors.Secondary, fontSize = 12.sp, lineHeight = 17.sp)
                             if (reward.prestigePoints > 0) {
                                 Text(stringResource(R.string.reward_prestige_points, reward.prestigePoints), color = AppColors.Warning, fontSize = 11.sp)

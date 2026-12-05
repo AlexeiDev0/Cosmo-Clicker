@@ -12,7 +12,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
-/** Bundled effects and a quiet three-track playlist; no network requests. */
+/** Bundled effects and a melodic three-track playlist; no network requests. */
 class SoundManager(context: Context) : AutoCloseable {
     private val lock = Any()
     private val appContext = context.applicationContext
@@ -27,12 +27,12 @@ class SoundManager(context: Context) : AutoCloseable {
     private val streams = ArrayDeque<Int>()
     private var lastCollectionAt = 0L
     private var backgroundPlayer: MediaPlayer? = null
-    private val musicTracks = intArrayOf(R.raw.music_orbit_ambient_1, R.raw.music_orbit_ambient_2, R.raw.music_orbit_ambient_3)
+    private val musicTracks = intArrayOf(R.raw.music_orbit_melody_1, R.raw.music_orbit_melody_2, R.raw.music_orbit_melody_3)
     private val musicHandler = Handler(Looper.getMainLooper())
     private var incomingPlayer: MediaPlayer? = null
     private var fadePosition = 0f
     private var fadeStart = 0L
-    private val musicVolume = .085f
+    private val musicVolume = .18f
     private val transitionMillis = 5000L
     private val musicTick = object : Runnable {
         override fun run() {
@@ -97,7 +97,11 @@ class SoundManager(context: Context) : AutoCloseable {
     fun playEventFailure() { vibrate(100); play(R.raw.sfx_event_failure, .35f) }
     fun playPlanetUnlock() = play(R.raw.sfx_planet_travel, .45f)
     fun playAchievementClaimed() = play(R.raw.sfx_event_success, .38f)
-    fun playDroneAction() = play(R.raw.sfx_drone_action, .22f)
+    fun playDroneAction(launch: Boolean) = play(
+        R.raw.sfx_drone_action,
+        volume = .30f,
+        rate = if (launch) 1.12f else .88f
+    )
     fun playPrestige() = play(R.raw.sfx_prestige, .45f)
     fun playResourceCollected() {
         synchronized(lock) {

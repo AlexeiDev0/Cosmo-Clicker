@@ -452,7 +452,7 @@ fun ShopLauncherButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun MysteryCaseRow(viewModel: GameViewModel, state: GameState) {
+fun MysteryCaseRow(viewModel: GameViewModel, state: GameState, compact: Boolean = false) {
     val totalDrones = state.fleetCounts.values.sum()
     var selectedCaseTab by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -464,8 +464,20 @@ fun MysteryCaseRow(viewModel: GameViewModel, state: GameState) {
             Text(stringResource(R.string.halloween_event_banner), color = Color(0xFFFFA44B), fontWeight = FontWeight.Bold, modifier = Modifier.padding(8.dp))
         }
         if (selectedCaseTab == 0) {
-            CaseType.entries.filter { it != CaseType.HALLOWEEN || com.example.myapplication.HalloweenEvent.isActive() }
-                .forEach { type -> CaseTypeRow(viewModel, state, type, totalDrones) { selectedCaseTab = 1 } }
+            val types = CaseType.entries.filter { it != CaseType.HALLOWEEN || com.example.myapplication.HalloweenEvent.isActive() }
+            if (compact) {
+                types.chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { type ->
+                            CaseTypeRow(viewModel, state, type, totalDrones, { selectedCaseTab = 1 },
+                                Modifier.weight(1f), compact = true)
+                        }
+                        repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            } else types.forEach { type ->
+                CaseTypeRow(viewModel, state, type, totalDrones, onBought = { selectedCaseTab = 1 })
+            }
         } else {
             CaseInventory(viewModel, state)
         }
@@ -559,7 +571,8 @@ private fun CaseOdds(type: CaseType) {
 }
 
 @Composable
-private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseType, totalDrones: Int, onBought: () -> Unit) {
+private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseType, totalDrones: Int,
+    onBought: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val typePurchases = state.casePurchasesByType[type] ?: 0
     val caseCost = viewModel.calculateCaseCost(typePurchases, type)
     val maxAffordable = viewModel.maxAffordableCases(state.totalDebris, typePurchases, type)
@@ -586,15 +599,29 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
         CaseType.HALLOWEEN -> R.string.halloween_case_description
     }
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .background(Color(0xFF17283D), RoundedCornerShape(14.dp))
-            .border(1.dp, accent.copy(alpha = .18f), RoundedCornerShape(14.dp))
+            .background(Brush.horizontalGradient(listOf(AppColors.Surface, AppColors.CardBackground)), RoundedCornerShape(14.dp))
+            .border(1.dp, accent.copy(alpha = .32f), RoundedCornerShape(14.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(
+        if (compact) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Image(painterResource(com.example.myapplication.GameResourceRegistry.caseFrame(type, 1)), null,
+                    Modifier.size(80.dp), contentScale = ContentScale.Fit)
+                IconButton(onClick = { showInfoDialog = true }, modifier = Modifier.align(Alignment.TopEnd).size(40.dp)) {
+                    Icon(painterResource(R.drawable.ic_case_info),
+                        stringResource(R.string.case_information, stringResource(title)), tint = accent,
+                        modifier = Modifier.size(18.dp))
+                }
+            }
+            Text(stringResource(title), color = AppColors.TextPrimary, fontSize = 12.sp,
+                fontWeight = FontWeight.Bold, maxLines = 2, minLines = 2, lineHeight = 14.sp)
+            Text(stringResource(description), color = AppColors.TextMuted, fontSize = 10.sp,
+                lineHeight = 12.sp, maxLines = 1, minLines = 1, overflow = TextOverflow.Ellipsis)
+        } else Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -608,7 +635,9 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(title), color = accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(title), color = AppColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(description), color = AppColors.TextMuted, fontSize = 11.sp,
+                    lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = { showInfoDialog = true }, modifier = Modifier.size(48.dp)) {
                 Box(
@@ -645,7 +674,8 @@ private fun CaseTypeRow(viewModel: GameViewModel, state: GameState, type: CaseTy
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_currency_debris_v2), null, Modifier.size(17.dp), tint = Color.Unspecified)
                 Spacer(Modifier.width(5.dp))
-                Text(formatNum(caseCost), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = SpaceDisplayFont)
+                Text(stringResource(R.string.shop_buy_case, formatNum(caseCost)), color = AppColors.TextPrimary,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = SpaceDisplayFont)
             }
         }
     }

@@ -67,6 +67,8 @@
     <string name="upgrade_spawn_speed">Сканер обломков</string>
     <string name="upgrade_magnet_radius">Магнит обломков</string>
     <string name="utility_level">Уровень %1$d/%2$d</string>
+    <string name="shop_click_effect">+%1$s/клик</string>
+    <string name="shop_autoclick_speed">%1$d кликов/сек</string>
     <string name="upgrade_autoclicker">Модуль автокликера</string>
     <string name="autoclicker_rate">%1$d кликов/сек · уровень %1$d/%2$d</string>
     <string name="drones_in_storage_count">Дронов на складе: %1$d</string>

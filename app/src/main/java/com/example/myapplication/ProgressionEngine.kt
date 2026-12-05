@@ -2,7 +2,7 @@ package com.example.myapplication
 
 import java.util.Calendar
 
-data class DailyReward(val day: Int, val debris: Double, val prestigePoints: Int)
+data class DailyReward(val day: Int, val debris: Double, val prestigePoints: Int, val caseType: CaseType)
 
 object DailyRewardEngine {
     fun dayKey(now: Long = System.currentTimeMillis()): Long = Calendar.getInstance().run {
@@ -24,7 +24,8 @@ object DailyRewardEngine {
         return DailyReward(
             day = day,
             debris = maxOf(EconomyBalance.scaledReward(2_500.0 * day * day, "p$highest"), EconomyBalance.roundReward(priceFloor)),
-            prestigePoints = if (day % 7 == 0) 1 else 0
+            prestigePoints = if (day % 7 == 0) 1 else 0,
+            caseType = if (day % 7 == 0) CaseType.RARE else CaseType.COMMON
         )
     }
 
@@ -34,6 +35,8 @@ object DailyRewardEngine {
         return state.copy(
             totalDebris = state.totalDebris + reward.debris,
             prestigePoints = state.prestigePoints + reward.prestigePoints,
+            ownedCases = state.ownedCases + (reward.caseType to
+                ((state.ownedCases[reward.caseType] ?: 0) + 1).coerceAtMost(100)),
             lastDailyRewardDay = dayKey(now),
             dailyRewardStreak = reward.day
         )

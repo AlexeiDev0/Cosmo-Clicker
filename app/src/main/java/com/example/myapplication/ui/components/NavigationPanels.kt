@@ -41,16 +41,19 @@ import com.example.myapplication.OverallProgressEngine
 import com.example.myapplication.R
 import com.example.myapplication.Technology
 import com.example.myapplication.Rarity
+import com.example.myapplication.ShopAdReward
 import com.example.myapplication.ui.theme.AppColors
 import com.example.myapplication.ui.theme.SpaceDisplayFont
 import com.example.myapplication.ui.theme.SpaceDesign
 import com.example.myapplication.utils.formatNum
 
+val LocalDroneActionSound = staticCompositionLocalOf<(Boolean) -> Unit> { {} }
+
 @Composable
 fun ShopBar(viewModel: GameViewModel, state: GameState, onClose: () -> Unit, modifier: Modifier = Modifier,
-    adRewards: (@Composable () -> Unit)? = null) {
+    adRewards: (@Composable (ShopAdReward) -> Unit)? = null) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabColors = listOf(AppColors.Secondary, Color(0xFFC2AFE9), AppColors.Warning, AppColors.Primary, Color(0xFF8CDEA9))
+    val tabColors = List(4) { AppColors.Secondary }
     val accent = tabColors[selectedTab]
     Card(
         modifier = modifier
@@ -75,7 +78,7 @@ fun ShopBar(viewModel: GameViewModel, state: GameState, onClose: () -> Unit, mod
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(accent.copy(alpha = .10f), AppColors.CardBackground.copy(alpha = .48f), AppColors.SpaceBlack.copy(alpha = .72f))
+                            listOf(AppColors.SpaceBlack.copy(alpha = .56f), AppColors.CardBackground.copy(alpha = .82f), AppColors.SpaceBlack.copy(alpha = .94f))
                         )
                     )
             )
@@ -83,24 +86,26 @@ fun ShopBar(viewModel: GameViewModel, state: GameState, onClose: () -> Unit, mod
                 SpaceSheetHeader(stringResource(R.string.case_shop_title), stringResource(R.string.case_shop_subtitle), onClose)
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    listOf(R.string.shop_tab_upgrades, R.string.shop_tab_cases, R.string.shop_tab_planets, R.string.shop_tab_systems, R.string.shop_tab_rewards).forEachIndexed { index, title ->
+                    listOf(R.string.shop_tab_upgrades, R.string.shop_tab_cases, R.string.shop_tab_planets, R.string.shop_tab_systems).forEachIndexed { index, title ->
                         SpaceTab(stringResource(title), selectedTab == index, { selectedTab = index }, Modifier.weight(1f),
-                            accent = tabColors[index], iconSheetIndex = index.takeIf { it < 4 },
-                            iconRes = if (index == 4) R.drawable.ic_currency_debris_v2 else null)
+                            accent = tabColors[index], iconSheetIndex = index)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     when (selectedTab) {
-                    0 -> items(viewModel.clickItems, key = { it.id }) { upgrade ->
+                    0 -> {
+                        items(viewModel.clickItems.chunked(2), key = { it.first().id }) { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { upgrade ->
                         val level = state.clickLevels[upgrade.id] ?: 0
                         val marketMultiplier = if (state.weeklyGalaxy.active && state.weeklyGalaxy.rule == com.example.myapplication.WeeklyRule.VOLATILE_MARKET) {
                             com.example.myapplication.FeatureEngine.volatilePriceMultiplier()
                         } else 1.0
                         val cost = EconomyBalance.clickUpgradeCost(upgrade.base, level, marketMultiplier).toLong()
-                        ClickUpgradeRow(
+                        ShopCompactUpgradeCard(
                             name = localizedUpgradeName(upgrade.id),
-                            meta = stringResource(R.string.click_meta, formatNum(upgrade.value), level),
+                            meta = stringResource(R.string.shop_click_effect, formatNum(upgrade.value)),
                             cost = cost,
                             enabled = level < EconomyBalance.MAX_CLICK_UPGRADE_LEVEL && state.totalDebris >= cost,
                             iconRes = upgrade.iconRes,
@@ -109,21 +114,31 @@ fun ShopBar(viewModel: GameViewModel, state: GameState, onClose: () -> Unit, mod
                             sheetColumns = if (viewModel.clickItems.indexOf(upgrade) < 9) 3 else 5,
                             sheetRows = if (viewModel.clickItems.indexOf(upgrade) < 9) 3 else 2,
                             accent = tabColors[0],
-                            onBuy = { viewModel.buyClickUpgrade(upgrade.id) }
+                            level = level,
+                            maxLevel = EconomyBalance.MAX_CLICK_UPGRADE_LEVEL,
+                            onBuy = { viewModel.buyClickUpgrade(upgrade.id) },
+                            modifier = Modifier.weight(1f)
                         )
+                        }
+                        repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                        }
+                        if (adRewards != null) item(key = "upgrade_bonus") { adRewards(ShopAdReward.DEBRIS) }
                     }
                     1 -> {
-                        item { MysteryCaseRow(viewModel, state) }
+                        item { MysteryCaseRow(viewModel, state, compact = true) }
+                        if (adRewards != null) item(key = "case_bonus") { adRewards(ShopAdReward.COMMON_CASE) }
                     }
-                    4 -> item { adRewards?.invoke() }
-                    2 -> items(viewModel.planets.toList(), key = { it.first }) { (id, planet) ->
+                    2 -> {
+                        items(viewModel.planets.toList().chunked(2), key = { it.first().first }) { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (id, planet) ->
                         val active = state.currentPlanetId == id
                         val owned = id in state.ownedPlanets
                         val planetIndex = EconomyBalance.planetIndex(id)
                         val requirementsMet = owned || EconomyBalance.planetFleetObjectiveMet(state, planetIndex)
-                        PlanetRow(
+                        ShopCompactPlanetCard(
                             name = localizedPlanetName(id),
-                            desc = localizedPlanetDescription(id),
                             bonus = localizedPlanetBonus(id) + "\n" + stringResource(
                                 R.string.planet_income_multiplier,
                                 formatNum(EconomyBalance.planetIncomeMultiplier(id))
@@ -135,16 +150,25 @@ fun ShopBar(viewModel: GameViewModel, state: GameState, onClose: () -> Unit, mod
                             iconRes = planet.imageRes,
                             spriteIndex = planet.spriteIndex,
                             showLock = !owned,
-                            onClick = { viewModel.buyPlanet(id) }
+                            onClick = { viewModel.buyPlanet(id) },
+                            modifier = Modifier.weight(1f)
                         )
+                        }
+                        repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                        }
+                        if (adRewards != null) item(key = "planet_bonus") { adRewards(ShopAdReward.DEBRIS) }
                     }
-                        else -> items(listOf("autoclick", "flight", "spawn", "magnet")) { id ->
+                        else -> {
+                        items(listOf("autoclick", "flight", "spawn", "magnet").chunked(2)) { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { id ->
                         val level = viewModel.utilityUpgradeLevel(id)
                         val max = viewModel.utilityUpgradeMaxLevel(id)
                         val cost = viewModel.utilityUpgradeCost(id, level)
-                        ClickUpgradeRow(
+                        ShopCompactUpgradeCard(
                             name = stringResource(when (id) { "autoclick" -> R.string.upgrade_autoclicker; "flight" -> R.string.upgrade_flight_slots; "spawn" -> R.string.upgrade_spawn_speed; else -> R.string.upgrade_magnet_radius }),
-                            meta = if (id == "autoclick") stringResource(R.string.autoclicker_rate, level, max) else stringResource(R.string.utility_level, level, max),
+                            meta = if (id == "autoclick") stringResource(R.string.shop_autoclick_speed, level) else "",
                             cost = cost.toLong(),
                             enabled = level < max && state.totalDebris >= cost,
                             iconRes = when (id) {
@@ -158,12 +182,82 @@ fun ShopBar(viewModel: GameViewModel, state: GameState, onClose: () -> Unit, mod
                             sheetColumns = 4,
                             sheetRows = 4,
                             accent = tabColors[3],
-                            onBuy = { viewModel.buyUtilityUpgrade(id) }
+                            level = level,
+                            maxLevel = max,
+                            onBuy = { viewModel.buyUtilityUpgrade(id) },
+                            modifier = Modifier.weight(1f)
                         )
+                        }
+                        }
+                        }
+                        if (adRewards != null) item(key = "system_bonus") { adRewards(ShopAdReward.DEBRIS) }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ShopCompactUpgradeCard(
+    name: String, meta: String, cost: Long, enabled: Boolean, iconRes: Int,
+    iconIndex: Int, sheetDrawable: Int, sheetColumns: Int, sheetRows: Int,
+    accent: Color, level: Int, maxLevel: Int, onBuy: () -> Unit, modifier: Modifier = Modifier
+) {
+    Column(
+        modifier.background(AppColors.Surface.copy(alpha = .94f), RoundedCornerShape(14.dp))
+            .border(1.dp, AppColors.Outline.copy(alpha = .35f), RoundedCornerShape(14.dp))
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        GeneratedSheetIcon(sheetDrawable, iconIndex, 64.dp, Modifier.align(Alignment.CenterHorizontally), sheetColumns, sheetRows)
+        Text(name, color = AppColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            maxLines = 2, minLines = 2, lineHeight = 14.sp, overflow = TextOverflow.Ellipsis)
+        Text("${level}/${maxLevel}  $meta", color = accent, fontSize = 10.sp,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Button(onClick = onBuy, enabled = enabled, modifier = Modifier.fillMaxWidth().height(44.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = accent), contentPadding = PaddingValues(horizontal = 4.dp)) {
+            Icon(painterResource(R.drawable.ic_currency_debris_v2), null, Modifier.size(15.dp), tint = Color.Unspecified)
+            Spacer(Modifier.width(3.dp))
+            Text(formatNum(cost.toDouble()), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                fontSize = 11.sp, fontFamily = SpaceDisplayFont)
+        }
+    }
+}
+
+@Composable
+private fun ShopCompactPlanetCard(
+    name: String, bonus: String, price: Long, active: Boolean,
+    owned: Boolean, canBuy: Boolean, iconRes: Int, spriteIndex: Int,
+    showLock: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier
+) {
+    val accent = if (active) AppColors.Primary else if (owned) AppColors.Secondary else AppColors.Warning
+    Column(
+        modifier.background(AppColors.Surface.copy(alpha = .94f), RoundedCornerShape(14.dp))
+            .border(1.dp, accent.copy(alpha = .32f), RoundedCornerShape(14.dp))
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)).align(Alignment.CenterHorizontally)) {
+            if (spriteIndex >= 0) {
+                val col = spriteIndex % 4
+                val row = spriteIndex / 4
+                Image(painterResource(iconRes), null, Modifier.requiredSize(336.dp, 252.dp)
+                    .offset(x = (-84 * col).dp, y = (-84 * row).dp), contentScale = ContentScale.FillBounds)
+            } else Image(painterResource(iconRes), null, Modifier.size(84.dp), contentScale = ContentScale.Fit)
+            if (showLock) Image(painterResource(R.drawable.ui_lock_simple), null,
+                Modifier.size(24.dp).align(Alignment.Center))
+        }
+        Text(name, color = AppColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+            maxLines = 2, minLines = 2, lineHeight = 14.sp, overflow = TextOverflow.Ellipsis)
+        Text(bonus, color = accent, fontSize = 10.sp, maxLines = 2, minLines = 2,
+            lineHeight = 12.sp, overflow = TextOverflow.Ellipsis)
+        Button(onClick = onClick, enabled = !active && canBuy, modifier = Modifier.fillMaxWidth().height(44.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = accent), contentPadding = PaddingValues(horizontal = 4.dp)) {
+            Text(when { active -> stringResource(R.string.active); owned -> stringResource(R.string.select)
+                price == 0L -> stringResource(R.string.free); else -> formatNum(price.toDouble()) },
+                maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
         }
     }
 }
@@ -180,12 +274,15 @@ private fun ClickUpgradeRow(
     sheetColumns: Int = 3,
     sheetRows: Int = 3,
     accent: Color = AppColors.Primary,
+    level: Int? = null,
+    maxLevel: Int? = null,
     onBuy: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.horizontalGradient(listOf(accent.copy(.095f), Color(0xFF0A1424))), RoundedCornerShape(14.dp))
+            .background(Brush.horizontalGradient(listOf(AppColors.Surface, AppColors.CardBackground)), RoundedCornerShape(14.dp))
+            .border(1.dp, AppColors.Outline.copy(alpha = .30f), RoundedCornerShape(14.dp))
             .padding(horizontal = 11.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -193,29 +290,36 @@ private fun ClickUpgradeRow(
             modifier = Modifier.size(42.dp),
             shape = RoundedCornerShape(11.dp),
             color = Color(0xFF091526),
-            border = null
+            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .35f))
         ) {
             if (iconIndex != null) GeneratedSheetIcon(sheetDrawable, iconIndex, 42.dp, Modifier.clip(RoundedCornerShape(10.dp)), sheetColumns, sheetRows)
             else Image(painterResource(iconRes), null, Modifier.padding(5.dp), contentScale = ContentScale.Fit)
         }
         Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 name,
-                color = accent,
-                style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(accent.copy(alpha = .4f), blurRadius = 8f)),
-                fontSize = 15.sp,
+                color = AppColors.TextPrimary,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                meta,
-                color = AppColors.TextMuted,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (level != null) {
+                    val levelText = if (maxLevel != null && level >= maxLevel) "$level/$maxLevel" else "$level"
+                    Text(
+                        levelText,
+                        modifier = Modifier.background(accent.copy(alpha = .14f), RoundedCornerShape(5.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                        color = accent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = SpaceDisplayFont
+                    )
+                }
+                if (meta.isNotEmpty()) Text(meta, color = AppColors.TextMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Spacer(Modifier.width(8.dp))
         Button(
@@ -228,7 +332,7 @@ private fun ClickUpgradeRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_currency_debris_v2), null, Modifier.size(16.dp), tint = Color.Unspecified)
                 Spacer(Modifier.width(4.dp))
-                Text(formatNum(cost.toDouble()), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = SpaceDisplayFont, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(formatNum(cost.toDouble()), color = AppColors.TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = SpaceDisplayFont, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -352,6 +456,7 @@ internal fun CompactHangarDroneCard(
     modifier: Modifier = Modifier,
     hoverPhase: Float = 0f
 ) {
+    val playDroneActionSound = LocalDroneActionSound.current
     val count = state.fleetCounts[drone.id] ?: 0
     val active = state.activeFleetCounts[drone.id] ?: 0
     val damaged = state.damagedFleetCounts[drone.id] ?: 0
@@ -434,7 +539,10 @@ internal fun CompactHangarDroneCard(
                     enabled = canDeploy,
                     primary = true,
                     modifier = Modifier.weight(1f),
-                    onClick = { if (active > 0) viewModel.recallDrone(drone.id) else viewModel.deployDrone(drone.id) }
+                    onClick = {
+                        if (active > 0) viewModel.recallDrone(drone.id) else viewModel.deployDrone(drone.id)
+                        playDroneActionSound(active == 0)
+                    }
                 )
                 CosmicHangarAction(
                     text = stringResource(R.string.sell),
@@ -462,6 +570,7 @@ private fun CosmicHangarAction(
     val accent = if (primary) AppColors.Primary else AppColors.Danger
     Button(
         onClick = onClick,
+        playClickSound = !primary,
         modifier = modifier.height(48.dp),
         enabled = enabled,
         shape = RoundedCornerShape(12.dp),

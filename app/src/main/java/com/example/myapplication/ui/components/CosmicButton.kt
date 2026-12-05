@@ -79,10 +79,10 @@ fun Button(
     style: CosmicButtonStyle = CosmicButtonStyle.Primary,
     state: CosmicButtonState = CosmicButtonState.Normal,
     compact: Boolean = false,
-    generatedArtwork: Boolean = style != CosmicButtonStyle.Secondary,
+    generatedArtwork: Boolean = false,
+    playClickSound: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
-    // Soft warm highlights and cool shadows echo the painted planet artwork.
     val playButtonSound = LocalButtonSound.current
     val requestedAccent = if (enabled) colors.containerColor else colors.disabledContainerColor
     val accent = when (style) {
@@ -102,14 +102,14 @@ fun Button(
     val pressScale by animateFloatAsState(if (pressed && !reduceMotion) .965f else 1f, label = "cosmic_button_press")
     val emphasized = state == CosmicButtonState.Active || state == CosmicButtonState.Selected
     val richSurface = style != CosmicButtonStyle.Secondary || emphasized
-    val depth = if (pressed) .16f else if (emphasized) .38f else .29f
+    val depth = if (pressed) .12f else if (emphasized) .19f else .12f
     val surface = if (richSurface) Brush.verticalGradient(
         listOf(
-            lerp(Color(0xFF40516C), effectiveAccent, depth),
-            lerp(AppColors.Surface, effectiveAccent, depth * .72f),
-            lerp(AppColors.CardBackground, effectiveAccent, depth * .42f)
+            lerp(AppColors.SurfaceRaised, effectiveAccent, depth),
+            lerp(AppColors.Surface, effectiveAccent, depth * .35f),
+            AppColors.Surface
         )
-    ) else Brush.verticalGradient(listOf(AppColors.SurfaceRaised, AppColors.CardBackground))
+    ) else Brush.verticalGradient(listOf(AppColors.Surface, AppColors.CardBackground))
     Box(
         modifier = modifier
             .defaultMinSize(
@@ -121,14 +121,14 @@ fun Button(
                 scaleX = pressScale
                 scaleY = pressScale
             }
-            .shadow(if (enabled && (emphasized || richSurface)) 5.dp else 2.dp, shape, clip = false)
+            .shadow(if (enabled && emphasized) 3.dp else 0.dp, shape, clip = false)
             .clip(shape)
             .background(surface)
             .then(
                 if (border != null) Modifier.border(border.width, border.brush, shape)
                 else Modifier.border(
                     width = 1.dp,
-                    color = effectiveAccent.copy(alpha = if (pressed || emphasized) .8f else if (richSurface) .5f else .20f),
+                    color = effectiveAccent.copy(alpha = if (pressed || emphasized) .72f else if (richSurface) .36f else .24f),
                     shape = shape
                 )
             )
@@ -139,7 +139,7 @@ fun Button(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = {
-                    playButtonSound()
+                    if (playClickSound) playButtonSound()
                     onClick()
                 }
             ),
@@ -151,7 +151,7 @@ fun Button(
                 contentDescription = null,
                 modifier = Modifier.matchParentSize(),
                 contentScale = ContentScale.FillBounds,
-                alpha = .32f
+                alpha = .10f
             )
         }
         CompositionLocalProvider(

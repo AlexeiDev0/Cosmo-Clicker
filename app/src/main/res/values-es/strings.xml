@@ -67,6 +67,8 @@
     <string name="upgrade_spawn_speed">Escáner de restos</string>
     <string name="upgrade_magnet_radius">Imán de restos</string>
     <string name="utility_level">Nivel %1$d/%2$d</string>
+    <string name="shop_click_effect">+%1$s/clic</string>
+    <string name="shop_autoclick_speed">%1$d clics/seg</string>
     <string name="upgrade_autoclicker">Módulo de autoclic</string>
     <string name="autoclicker_rate">%1$d clics/seg · nivel %1$d/%2$d</string>
     <string name="drones_in_storage_count">Drones en almacén: %1$d</string>

@@ -36,8 +36,8 @@ fun SpaceSheetHeader(title: String, subtitle: String? = null, onClose: () -> Uni
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.headlineMedium.copy(shadow = androidx.compose.ui.graphics.Shadow(AppColors.Secondary.copy(alpha = .55f), blurRadius = 10f)),
-                color = AppColors.Secondary,
+                style = MaterialTheme.typography.headlineMedium,
+                color = AppColors.TextPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -72,7 +72,7 @@ fun SpaceTab(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 64.dp),
+        modifier = modifier.heightIn(min = 56.dp),
         colors = ButtonDefaults.buttonColors(containerColor = accent),
         state = if (selected) CosmicButtonState.Selected else CosmicButtonState.Normal,
         style = if (selected) CosmicButtonStyle.Primary else CosmicButtonStyle.Secondary,
@@ -104,7 +104,7 @@ fun SpaceTab(
             Text(
                 text,
                 modifier = Modifier.padding(horizontal = 2.dp),
-                color = if (selected) Color.White else AppColors.TextMuted,
+                color = if (selected) AppColors.TextPrimary else AppColors.TextMuted,
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
                 maxLines = 2,

@@ -65,10 +65,10 @@ fun Header(
     )
     Column(
         modifier = Modifier
-            .padding(top = 44.dp, start = 12.dp, end = 12.dp, bottom = 10.dp)
+            .padding(top = 44.dp, start = 16.dp, end = 16.dp, bottom = 8.dp)
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color(0xA80A1322), Color.Transparent)))
-            .padding(8.dp)
+            .background(Brush.verticalGradient(listOf(AppColors.SpaceBlack.copy(alpha = .94f), AppColors.SpaceBlack.copy(alpha = .76f), Color.Transparent)))
+            .padding(horizontal = 4.dp, vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -84,9 +84,9 @@ fun Header(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
-                    .background(Color.Black.copy(alpha = .22f), RoundedCornerShape(SpaceDesign.ControlRadius))
-                    .padding(horizontal = 9.dp),
+                    .height(52.dp)
+                    .background(AppColors.CardBackground.copy(alpha = .96f), RoundedCornerShape(SpaceDesign.ControlRadius))
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -99,11 +99,10 @@ fun Header(
                 Text(
                     text = formatNum(state.totalDebris),
                     modifier = Modifier.weight(1f),
-                    fontSize = 23.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = SpaceDisplayFont,
                     color = AppColors.Warning,
-                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(AppColors.Warning.copy(alpha = .45f), blurRadius = 10f)),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -185,13 +184,13 @@ fun Header(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 6.dp)
-                    .background(AppColors.Surface, RoundedCornerShape(SpaceDesign.ControlRadius))
+                    .padding(top = 10.dp)
+                    .background(AppColors.CardBackground.copy(alpha = .96f), RoundedCornerShape(SpaceDesign.CardRadius))
                     .clickable(onClick = onRouteClick)
-                    .padding(horizontal = 9.dp, vertical = 7.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     Image(painterResource(nextPlanetImageRes ?: R.drawable.ic_goal_route_minimal), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                 }
                 Spacer(Modifier.width(8.dp))
@@ -215,7 +214,7 @@ fun Header(
                         needsPrestige -> stringResource(R.string.goal_action_prestige)
                         else -> stringResource(R.string.goal_action_save, formatNum((nextPlanetPrice - state.totalDebris).coerceAtLeast(0.0)))
                     },
-                    color = Color.White.copy(alpha = .82f),
+                    color = AppColors.TextMuted,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )

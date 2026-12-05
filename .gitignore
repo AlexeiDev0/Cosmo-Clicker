@@ -28,6 +28,8 @@ keystore.properties
 /tmp/store-capture/
 /tmp/phone-*.png
 /tmp/screenshot-ui.xml
+/tmp/privacy-site-work/
+/tmp/privacy-public-check.html
 /tmp/privacy-policy-v*.tar.gz
 /.artifacts/audio-import/
 /.artifacts/sites-runtime/

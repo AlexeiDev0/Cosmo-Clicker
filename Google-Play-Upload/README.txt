@@ -1,24 +1,25 @@
-GOOGLE PLAY UPLOAD — SPACE SALVAGE 1.20.1 (versionCode 42)
+GOOGLE PLAY UPLOAD — SPACE SALVAGE 1.21.0 (versionCode 43)
 
-1. Release bundle: Space-Salvage-1.20.1-code42.aab
-   Upload this file in Play Console > Testing or Production > Create release.
-   Check in Play Console that versionCode 42 has not already been uploaded.
-   The signed AAB is stored locally; GitHub contains source code and store assets.
+Release bundle: Space-Salvage-1.21.0-code43.aab (local file; not stored in Git).
+Store icon: store-icon-512.png (New Year edition, 512 x 512 PNG).
+Feature graphic: feature-graphic-1024x500.png.
+Visual redesign candidates: feature-graphic-1024x500-redesign.png,
+store-icon-512-redesign.png, and store-icon-512-new-year-redesign.png.
+These are not included in the existing signed AAB;
+review with current game screenshots before a future release.
+Phone screenshots: phone-screenshots/01-MAIN... through 06-... (1080 x 1920 PNG).
+These phone shots were captured in October 2026 and should be checked against
+the 1.21.0 build before upload.
+Tablet screenshots: optional; if added, capture from a tablet or tablet emulator.
+Descriptions: store-description-en.txt (default), store-description-es.txt,
+store-description-ru.txt.
+Release notes: release-notes-*-1.21.0.txt. These describe currently available
+features; the Halloween event ended on October 31, 2026.
 
-2. Main store listing: store-icon-512.png and feature-graphic-1024x500.png.
-   Both use the current v4 artwork. The app launcher icon also uses v4.
+Privacy policy source: ../docs/privacy-policy.html (version 12, English default
+with Spanish and Russian options). Published URL (version 12 checked 5 December 2026):
+https://drona-salvage-privacy.slavfit.chatgpt.site
+The planned GitHub Pages URL returned HTTP 404 on 24 November 2026; do not use
+it in Play Console until published and checked again.
 
-3. Phone screenshots: phone-screenshots/01-MAIN... through 06-... in numeric order.
-   All six are 1080 x 1920 PNG, captured on 14 October 2026. Review them
-   against version 1.20.1 before upload; no device was connected for a fresh
-   capture after the Fusion and shop reward updates.
-
-4. Listing text: store-description-en.txt, store-description-ru.txt,
-   store-description-es.txt. These include Fusion; choose the matching language
-   in Play Console.
-
-5. Privacy policy URL: https://drona-salvage-privacy.slavfit.chatgpt.site
-   The published page must show Version 11 (19 October 2026).
-
-These files do not fill in the Play Console app-content declarations,
-testing requirements, or the final release submission.
+See ../GOOGLE_PLAY_HANDOFF.md for links and remaining publication checks.

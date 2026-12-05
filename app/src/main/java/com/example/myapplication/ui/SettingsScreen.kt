@@ -106,21 +106,15 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
     ) {
-        Image(
-            painter = painterResource(R.drawable.bg_settings_control_v3),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            AppColors.BackgroundStart.copy(alpha = .36f),
-                            AppColors.SpaceBlack.copy(alpha = .68f),
-                            AppColors.BackgroundStart.copy(alpha = .48f)
+                            AppColors.BackgroundMid,
+                            AppColors.BackgroundStart,
+                            AppColors.SpaceBlack
                         )
                     )
                 )
@@ -132,41 +126,41 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .verticalScroll(rememberScrollState())
-                .padding(top = 40.dp, start = 16.dp, end = 16.dp, bottom = 24.dp)
+                .padding(top = 48.dp, start = 18.dp, end = 18.dp, bottom = 24.dp)
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(SpaceDesign.SheetRadius),
-                color = AppColors.CardBackground.copy(alpha = .96f),
-                border = null
+                color = AppColors.CardBackground,
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Outline.copy(alpha = .55f))
             ) {
-            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     Modifier.size(48.dp).clickable {
                         playButtonSound()
                         onBack()
                     },
-                    RoundedCornerShape(13.dp),
+                    RoundedCornerShape(SpaceDesign.ControlRadius),
                     color = AppColors.Surface,
                     border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Primary.copy(alpha = .25f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Image(shipActionPainter(4), stringResource(R.string.ship_back), Modifier.size(44.dp))
+                        Image(shipActionPainter(4), stringResource(R.string.ship_back), Modifier.size(34.dp))
                     }
                 }
                 Spacer(Modifier.width(10.dp))
-                Image(painterResource(R.drawable.ic_nav_settings_minimal), null, Modifier.size(34.dp))
+                Image(painterResource(R.drawable.ic_nav_settings_minimal), null, Modifier.size(26.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = stringResource(R.string.settings),
-                    color = Color.White,
-                    fontSize = 22.sp,
+                    color = AppColors.TextPrimary,
+                    fontSize = 21.sp,
                     fontWeight = FontWeight.Bold
                 )
             } }
 
-            Spacer(Modifier.height(18.dp))
-            SettingsSectionTitle(stringResource(R.string.settings_preferences_section), "01")
+            Spacer(Modifier.height(20.dp))
+            SettingsSectionTitle(stringResource(R.string.settings_preferences_section))
             Spacer(Modifier.height(8.dp))
 
             SettingsImageButton(
@@ -197,18 +191,22 @@ fun SettingsScreen(
                 onCheckedChange = onReducedMotionChanged
             )
 
-            Spacer(Modifier.height(18.dp))
-            SettingsSectionTitle(stringResource(R.string.settings_about_section), "02", AppColors.Secondary)
+            Spacer(Modifier.height(24.dp))
+            SettingsSectionTitle(stringResource(R.string.settings_privacy_section), AppColors.Secondary)
+            Spacer(Modifier.height(8.dp))
+            SettingsCard { PrivacyPolicyLink(onClick = { showPrivacyDialog = true }) }
             if (adPrivacyRequired) {
-                TextButton(onClick = onAdPrivacy) { Text(stringResource(R.string.ad_privacy_options)) }
+                Spacer(Modifier.height(8.dp))
+                SettingsImageButton(stringResource(R.string.ad_privacy_options), "", R.drawable.ui_lock_simple, onAdPrivacy)
             }
             if (adRequestsAllowed) {
-                TextButton(onClick = onStopAdRequests) { Text(stringResource(R.string.ad_stop_requests)) }
+                Spacer(Modifier.height(8.dp))
+                SettingsImageButton(stringResource(R.string.ad_stop_requests), "", R.drawable.ui_lock_simple, onStopAdRequests)
             }
+            Spacer(Modifier.height(24.dp))
+            SettingsSectionTitle(stringResource(R.string.settings_about_section))
             Spacer(Modifier.height(8.dp))
-
             SettingsCard {
-                PrivacyPolicyLink(onClick = { showPrivacyDialog = true })
                 SettingsRow(
                     stringResource(R.string.version),
                     "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
@@ -303,22 +301,22 @@ private fun SettingsToggleRow(
             onCheckedChange(!checked)
         },
         shape = RoundedCornerShape(SpaceDesign.CardRadius),
-        color = AppColors.Surface.copy(alpha = .92f),
+        color = AppColors.CardBackground,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (checked) AppColors.Primary.copy(alpha = .42f) else AppColors.Outline
+            AppColors.Outline.copy(alpha = if (checked) .72f else .42f)
         )
     ) {
         Row(Modifier.padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(
                 painter = painterResource(icon),
                 contentDescription = null,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier.size(30.dp)
             )
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = Color.White, fontWeight = FontWeight.Bold)
-                Text(description, color = AppColors.TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+                Text(title, color = AppColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+                Text(description, color = AppColors.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
             }
             CosmicSwitch(checked)
         }
@@ -329,24 +327,21 @@ private fun SettingsToggleRow(
 private fun CosmicSwitch(checked: Boolean) {
     Box(
         modifier = Modifier
-            .size(width = 52.dp, height = 30.dp)
-            .clip(RoundedCornerShape(15.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF0B1523), if (checked) Color(0xFF28554C) else Color(0xFF25364A))))
+            .size(width = 48.dp, height = 28.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (checked) AppColors.Primary.copy(alpha = .28f) else AppColors.SurfaceRaised)
             .border(
                 1.dp,
                 if (checked) AppColors.Primary.copy(alpha = .72f) else AppColors.Outline,
-                RoundedCornerShape(15.dp)
+                RoundedCornerShape(14.dp)
             )
             .padding(3.dp),
         contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart
     ) {
         Box(
             Modifier
-                .size(22.dp)
-                .background(
-                    Brush.verticalGradient(listOf(Color(0xFFDCE7EE), Color(0xFF778CA3))),
-                    androidx.compose.foundation.shape.CircleShape
-                )
+                .size(20.dp)
+                .background(if (checked) AppColors.Primary else AppColors.TextMuted, androidx.compose.foundation.shape.CircleShape)
         )
     }
 }
@@ -390,7 +385,7 @@ private fun SettingsImageButton(label: String, value: String, icon: Int, onClick
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(label, color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text(value, color = AppColors.TextMuted, fontSize = 12.sp)
+                if (value.isNotBlank()) Text(value, color = AppColors.TextMuted, fontSize = 12.sp)
             }
             Spacer(Modifier.width(8.dp))
             Image(painterResource(R.drawable.ui_chevron_right_v2), null, Modifier.size(18.dp))
@@ -439,11 +434,11 @@ private fun SettingsRow(label: String, value: String, badge: String? = null, sho
 }
 
 @Composable
-private fun SettingsSectionTitle(title: String, number: String, color: Color = AppColors.Primary) {
+private fun SettingsSectionTitle(title: String, color: Color = AppColors.Primary) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(number, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(8.dp))
-        Text(title.uppercase(), color = AppColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+        Box(Modifier.size(width = 3.dp, height = 14.dp).background(color, RoundedCornerShape(2.dp)))
+        Spacer(Modifier.width(10.dp))
+        Text(title.uppercase(), color = AppColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
     }
 }
 

@@ -1,5 +1,12 @@
 # News
 
+## 1.21.0 (versi    зonCode 43) — 2026-11-23
+
+- Added the Halloween 2026 event and animated seasonal case with two exclusive drones, Pumpkin Wraith and Phantom Bat. The event was available through October 31 in device local time and is now inactive.
+- Updated the Android launcher and Play Store icons for the New Year season.
+- Added a case inventory with opening and selling, including batch actions and saved ownership.
+- Show case inventory and batch rewards in pages of ten, with five items per row.
+
 ## 1.20.1 (versionCode 42) — 2026-10-20
 
 - Added the drone Fusion workshop, ready-reward mission filtering, and optional
@@ -92,7 +99,7 @@ v
 ## Unreleased
 
 - Preserved and audited the complete 39-planet route, including its late-game
-  specializations, fleet requirements, drone-discovery goals, and prestige gate.
+  specializations,11 fleet requirements, drone-discovery goals, and prestige gate.
 - Added ten late-game click upgrades with a dedicated experimental icon sheet.
 - Added a persistent seven-day daily-reward streak with scaled debris and a day-seven
   prestige-point reward.

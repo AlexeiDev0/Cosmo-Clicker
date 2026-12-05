@@ -35,7 +35,8 @@ object EventEngine {
     private val eventWeights = linkedMapOf(
         // Other enum values stay readable for old saves and event-log entries.
         // Only events played directly on the game field are generated.
-        GameEventType.TRADING_SHIP to 1
+        GameEventType.TRADING_SHIP to 1,
+        GameEventType.DISTRESS_SIGNAL to 1
     )
 
     private val negativeTypes = setOf(
@@ -499,12 +500,12 @@ object EventEngine {
                 eventChainResult = EventChainResult(success = true, reward = event.reward)
             )
             DistressChoice.RESCUE -> {
-                val success = random.nextInt(100) < 70
+                val success = random.nextInt(100) < 60
                 finishEvent(state, EventLogOutcome.CHOICE, nowMillis).copy(
                     pendingEventChain = PendingEventChain(
                         resolvesAt = nowMillis + DISTRESS_RESCUE_DURATION_MS,
                         success = success,
-                        reward = if (success) event.reward * 3.0 else 0.0
+                        reward = if (success) event.reward * 2.0 else 0.0
                     )
                 )
             }
@@ -520,10 +521,7 @@ object EventEngine {
         if (event?.type != GameEventType.DISTRESS_SIGNAL || state.stormRound != 1) return state
         val expected = state.stormSequence.firstOrNull() ?: return state
         if (node != expected) {
-            val loss = (state.totalDebris * 0.005).coerceAtMost(1_000_000.0)
             return state.copy(
-                totalDebris = (state.totalDebris - loss).coerceAtLeast(0.0),
-                stormProgress = (state.stormProgress - 1).coerceAtLeast(0),
                 stormSequence = listOf(random.nextInt(4))
             )
         }

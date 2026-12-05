@@ -233,7 +233,8 @@ class EngineTest {
 
         assertEquals(
             setOf(
-                GameEventType.TRADING_SHIP
+                GameEventType.TRADING_SHIP,
+                GameEventType.DISTRESS_SIGNAL
             ),
             selected
         )
@@ -329,7 +330,7 @@ class EngineTest {
         assertEquals(100.0, EconomyEngine.processTick(pending, 10_999L).totalDebris, 0.0)
 
         val resolved = EconomyEngine.processTick(pending, 11_000L)
-        assertEquals(3_100.0, resolved.totalDebris, 0.0)
+        assertEquals(2_100.0, resolved.totalDebris, 0.0)
         assertEquals(null, resolved.pendingEventChain)
         assertTrue(resolved.eventChainResult?.success == true)
     }
@@ -359,7 +360,7 @@ class EngineTest {
     }
 
     @Test
-    fun wrongDistressBeaconLosesProgressAndDebris() {
+    fun wrongDistressBeaconKeepsProgressAndDebris() {
         val state = GameState(
             totalDebris = 10_000.0,
             activeEvent = GameEvent(GameEventType.DISTRESS_SIGNAL, 20_000L),
@@ -370,8 +371,8 @@ class EngineTest {
         )
 
         val result = EventEngine.onDistressSignalNode(state, 2, FixedRandom(3))
-        assertEquals(9_950.0, result.totalDebris, 0.0)
-        assertEquals(0, result.stormProgress)
+        assertEquals(10_000.0, result.totalDebris, 0.0)
+        assertEquals(1, result.stormProgress)
         assertEquals(listOf(3), result.stormSequence)
     }
 

@@ -1,0 +1,4 @@
+<resources>
+    <string name="daily_reward_case">Бесплатный подарок: 1 %1$s</string>
+    <string name="daily_gift_short">Подарок дня</string>
+</resources>

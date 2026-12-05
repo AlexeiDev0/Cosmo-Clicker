@@ -82,6 +82,7 @@ fun CaseOpeningOverlay(
         if (hasClickedToOpen) {
             if (reduceMotion) {
                 currentFrame = 8
+                onOpeningPulse(8)
                 delay(100)
                 onFinishOpening()
                 return@LaunchedEffect

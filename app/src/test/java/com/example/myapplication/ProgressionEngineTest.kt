@@ -12,6 +12,7 @@ class ProgressionEngineTest {
         val now = 1_788_134_400_000L
         val claimed = DailyRewardEngine.claim(GameState(), now)!!
         assertNotNull(claimed)
+        assertEquals(1, claimed.ownedCases[CaseType.COMMON])
         assertFalse(DailyRewardEngine.canClaim(claimed, now))
         assertNull(DailyRewardEngine.claim(claimed, now))
     }
@@ -34,6 +35,8 @@ class ProgressionEngineTest {
         repeat(7) { offset -> state = DailyRewardEngine.claim(state, start + offset * 86_400_000L)!! }
         assertEquals(7, state.dailyRewardStreak)
         assertTrue(state.prestigePoints >= 1)
+        assertEquals(6, state.ownedCases[CaseType.COMMON])
+        assertEquals(1, state.ownedCases[CaseType.RARE])
         state = DailyRewardEngine.claim(state, start + 7 * 86_400_000L)!!
         assertEquals(8, state.dailyRewardStreak)
     }
