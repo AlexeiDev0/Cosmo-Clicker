@@ -20,4 +20,4 @@ Before each Play upload, increase `APP_VERSION_CODE` in `gradle.properties`. A v
 
 ## Current release blocker
 
-The external policy URL currently referenced by the project serves policy version 12 and describes a 7+ child-directed audience, while the repository and in-app consent use version 11 and a 13+ intended audience. Decide the intended audience first. Then update the in-app policy, HTML, store declarations, Data safety answers, advertising configuration, and policy version together. Do not deploy while these statements differ.
+The intended audience starts at age 7. Policy version 12, the in-app consent, store declarations, Data safety answers, advertising configuration, and the public policy must stay synchronized. Because children are included in the target audience, re-check every applicable Families requirement before each production submission.
