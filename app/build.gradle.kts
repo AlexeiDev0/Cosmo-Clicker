@@ -56,9 +56,6 @@ android {
             buildConfigField("boolean", "TEST_ADS", "false")
             buildConfigField("boolean", "ADS_ENABLED", "${productionAdMobAppId.isNotBlank() && productionRewardedId.isNotBlank()}")
             buildConfigField("String", "REWARDED_AD_UNIT_ID", "\"$productionRewardedId\"")
-            check(keystorePropertiesFile.exists()) {
-                "Missing keystore.properties. Copy keystore.properties.example and provide release signing values."
-            }
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -86,6 +83,9 @@ android {
 // Never distribute an advertising release with missing or demo publisher IDs.
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
+        check(keystorePropertiesFile.exists()) {
+            "Missing keystore.properties. Copy keystore.properties.example and provide release signing values."
+        }
         check(productionAdMobAppId.isNotBlank() && productionRewardedId.isNotBlank()) {
             "Advertising release requires your ADMOB_APP_ID and ADMOB_REWARDED_ID. Demo IDs are not allowed."
         }
@@ -93,7 +93,7 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 }
 
 dependencies {
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
