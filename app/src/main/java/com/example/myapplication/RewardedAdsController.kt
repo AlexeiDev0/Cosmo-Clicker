@@ -115,8 +115,8 @@ class RewardedAdsController(private val activity: Activity) {
         if (initialized) { load(request); return }
         // Audience flags are configured here before SDK initialization.
         MobileAds.setRequestConfiguration(RequestConfiguration.Builder()
-            // The declared audience is 13+, including minors. Until an age gate is implemented,
-            // treat every request conservatively as below the age of consent.
+            // The declared audience starts at age 7. Treat every request as child-directed and
+            // below the age of consent because the app does not collect or verify the player's age.
             .setAgeRestrictedTreatment(AgeRestrictedTreatment.CHILD)
             .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build())
         scope.launch(Dispatchers.IO) {
