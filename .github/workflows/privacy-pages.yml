@@ -30,6 +30,8 @@ jobs:
           mkdir _site
           cp docs/privacy-policy.html _site/index.html
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
